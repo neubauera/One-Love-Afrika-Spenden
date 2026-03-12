@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>One Love</title>
+  <meta name="theme-color" content="#b83a2f" />
+  <meta name="description" content="One Love – mobile Test-App für Spenden, Lager und Bedarf." />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <style>
+    :root{
+      --bg:#f5efe7;
+      --bg-soft:#fbf7f1;
+      --card:#fffaf4;
+      --text:#2d241f;
+      --muted:#73655b;
+      --line:#decfc3;
+      --accent:#b83a2f;
+      --accent-2:#b99978;
+      --ok:#2f7a52;
+      --warn:#b56b00;
+      --danger:#a02b22;
+      --shadow:0 10px 30px rgba(92,56,38,.10);
+      --radius:18px;
+      --header-h:76px;
+    }
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html,body{margin:0;padding:0;background:linear-gradient(180deg,#f8f2ea 0%,#f2e9dd 100%);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+    body{min-height:100dvh}
+    button,input,select,textarea{font:inherit}
+    .app{max-width:860px;margin:0 auto;min-height:100dvh;padding-bottom:92px}
+    .topbar{position:sticky;top:0;z-index:20;padding:calc(env(safe-area-inset-top) + 10px) 16px 12px;background:rgba(248,242,234,.9);backdrop-filter:blur(12px);border-bottom:1px solid rgba(140,104,77,.12)}
+    .topbar__row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .brand{display:flex;align-items:center;gap:12px}
+    .brand__mark{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,var(--accent),#d66655);display:grid;place-items:center;color:white;font-weight:800;box-shadow:var(--shadow)}
+    .brand__title{font-size:18px;font-weight:800;line-height:1}
+    .brand__sub{font-size:12px;color:var(--muted);margin-top:4px}
+    .lang-toggle{display:flex;gap:6px;background:rgba(255,255,255,.65);padding:4px;border-radius:999px;border:1px solid var(--line)}
+    .lang-toggle button{border:0;background:transparent;padding:8px 12px;border-radius:999px;color:var(--muted);font-weight:700}
+    .lang-toggle button.active{background:var(--accent);color:#fff}
+    main{padding:18px 16px 28px}
+    .hero{background:linear-gradient(145deg,rgba(184,58,47,.08),rgba(185,153,120,.10)),var(--card);border:1px solid rgba(184,58,47,.10);border-radius:28px;padding:20px;box-shadow:var(--shadow);margin-bottom:18px}
+    .eyebrow{display:inline-flex;gap:8px;align-items:center;padding:7px 12px;border-radius:999px;background:rgba(184,58,47,.08);color:var(--accent);font-size:12px;font-weight:800;letter-spacing:.02em}
+    .hero h1{font-size:30px;line-height:1.05;margin:14px 0 10px}
+    .hero p{font-size:15px;line-height:1.5;color:var(--muted);margin:0 0 14px}
+    .hero__cta{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .hero__list{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+    .mini-card{padding:12px;border-radius:18px;background:rgba(255,255,255,.55);border:1px solid rgba(140,104,77,.12)}
+    .mini-card strong{display:block;font-size:14px}
+    .mini-card span{font-size:12px;color:var(--muted);display:block;margin-top:4px}
+    .button{appearance:none;border:0;border-radius:16px;padding:14px 16px;font-weight:800;cursor:pointer}
+    .button.primary{background:var(--accent);color:#fff;box-shadow:0 10px 20px rgba(184,58,47,.22)}
+    .button.secondary{background:#fff;color:var(--text);border:1px solid var(--line)}
+    .button.ghost{background:rgba(255,255,255,.65);color:var(--text);border:1px solid var(--line)}
+    .stack{display:grid;gap:14px}
+    .panel{background:var(--card);border:1px solid rgba(140,104,77,.12);border-radius:24px;padding:18px;box-shadow:var(--shadow)}
+    .panel__header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
+    .panel__title{font-size:19px;font-weight:800;margin:0}
+    .panel__sub{font-size:13px;color:var(--muted);margin-top:4px}
+    .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+    .tab{padding:12px 10px;text-align:center;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.7);font-size:13px;font-weight:800;color:var(--muted)}
+    .tab.active{background:rgba(184,58,47,.12);border-color:rgba(184,58,47,.25);color:var(--accent)}
+    .hidden{display:none !important}
+    .section-label{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:2px 0 10px}
+    .grid{display:grid;gap:12px}
+    .grid.two{grid-template-columns:1fr 1fr}
+    .field{display:grid;gap:8px}
+    .field label{font-size:13px;font-weight:700}
+    .field input,.field textarea,.field select{width:100%;border:1px solid var(--line);border-radius:16px;background:#fff;padding:14px 14px;color:var(--text);outline:none}
+    .field input::placeholder,.field textarea::placeholder{color:#9f9288}
+    .field textarea{min-height:110px;resize:vertical}
+    .inline-note{font-size:12px;color:var(--muted);line-height:1.4}
+    .toggle-row{display:flex;gap:8px;flex-wrap:wrap}
+    .toggle-chip{display:inline-flex;align-items:center;gap:8px;padding:11px 13px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:13px;font-weight:700;color:var(--text)}
+    .toggle-chip input{width:auto;margin:0}
+    .need-list,.case-list,.warehouse-list,.feedback-list{display:grid;gap:10px}
+    .need-item,.case-item,.warehouse-item,.feedback-item{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px}
+    .need-top,.case-top,.warehouse-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+    .badge{display:inline-flex;align-items:center;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:800}
+    .badge.high{background:rgba(184,58,47,.12);color:var(--accent)}
+    .badge.medium{background:rgba(181,107,0,.12);color:var(--warn)}
+    .badge.low{background:rgba(47,122,82,.12);color:var(--ok)}
+    .status-pill{display:inline-flex;align-items:center;padding:6px 10px;border-radius:999px;background:rgba(45,36,31,.06);font-size:12px;font-weight:800;color:var(--text)}
+    .card-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+    .small-btn{border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;font-weight:700}
+    .small-btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+    .bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:8px 12px calc(env(safe-area-inset-bottom) + 10px);background:rgba(248,242,234,.94);backdrop-filter:blur(12px);border-top:1px solid rgba(140,104,77,.14)}
+    .bottom-nav__inner{max-width:860px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+    .bottom-nav button{border:1px solid transparent;background:transparent;padding:10px 8px;border-radius:16px;display:grid;gap:4px;justify-items:center;color:var(--muted);font-size:11px;font-weight:800}
+    .bottom-nav button.active{background:#fff;border-color:var(--line);color:var(--accent)}
+    .icon{font-size:18px;line-height:1}
+    .dropzone{border:1.5px dashed #ccb9aa;border-radius:18px;background:rgba(255,255,255,.5);padding:16px;text-align:center}
+    .dropzone input{display:none}
+    .preview-list{display:grid;gap:8px;margin-top:10px}
+    .preview-item{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);padding:10px 12px;border-radius:14px;font-size:13px}
+    .login-box{display:grid;gap:12px}
+    .login-hint{font-size:12px;color:var(--muted);padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.55);border:1px solid var(--line)}
+    .signature{background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px}
+    .signature canvas{width:100%;height:160px;background:#fff;border-radius:12px;display:block;touch-action:none}
+    .footer-note{font-size:12px;color:var(--muted);line-height:1.45;margin-top:16px}
+    .desktop-only{display:none}
+    @media (min-width: 700px){
+      main{padding:24px 20px 32px}
+      .hero{padding:26px 24px}
+      .hero h1{font-size:38px}
+      .stack.desktop-split{grid-template-columns:1.1fr .9fr;align-items:start}
+      .desktop-only{display:block}
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="topbar__row">
+        <div class="brand">
+          <div class="brand__mark">♥</div>
+          <div>
+            <div class="brand__title">One Love</div>
+            <div class="brand__sub" data-i18n="brandSub">Spenden, Bedarf und Lager in einer mobilen Oberfläche</div>
+          </div>
+        </div>
+        <div class="lang-toggle" aria-label="Language toggle">
+          <button id="langDe" class="active">DE</button>
+          <button id="langEn">EN</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section id="screen-home" class="screen">
+        <div class="hero">
+          <div class="eyebrow" data-i18n="heroEyebrow">Mobile Testversion</div>
+          <h1 data-i18n="heroTitle">Spenden einfacher erfassen. Bedarf klarer sehen.</h1>
+          <p data-i18n="heroText">One Love verbindet öffentliche Spenden-Erfassung, Helfer-Workflow, Lagerübersicht und den Bedarf zwischen Europa und Afrika in einer klaren mobilen Test-App.</p>
+          <div class="hero__cta">
+            <button class="button primary" data-go="donate" data-i18n="ctaDonate">Spende erfassen</button>
+            <button class="button secondary" data-go="need" data-i18n="ctaNeed">Bedarf ansehen</button>
+          </div>
+          <div class="hero__list">
+            <div class="mini-card"><strong data-i18n="heroCard1Title">Sach- und Geldspenden</strong><span data-i18n="heroCard1Text">Öffentlich ohne Login erfassbar</span></div>
+            <div class="mini-card"><strong data-i18n="heroCard2Title">Helferbereich</strong><span data-i18n="heroCard2Text">Fälle erfassen, prüfen und bearbeiten</span></div>
+            <div class="mini-card"><strong data-i18n="heroCard3Title">Lager & Standorte</strong><span data-i18n="heroCard3Text">Afrika, Wien und Innsbruck im Blick</span></div>
+            <div class="mini-card"><strong data-i18n="heroCard4Title">Später ausbaubar</strong><span data-i18n="heroCard4Text">Cloud, Login, echte Zahlungen, Reports</span></div>
+          </div>
+        </div>
+
+        <div class="stack desktop-split">
+          <section class="panel">
+            <div class="panel__header">
+              <div>
+                <h2 class="panel__title" data-i18n="publicNeedTitle">Aktuell besonders gebraucht</h2>
+                <div class="panel__sub" data-i18n="publicNeedSub">Öffentliche Sicht ohne interne Lagerdetails</div>
+              </div>
+            </div>
+            <div class="need-list" id="publicNeedList"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel__header">
+              <div>
+                <h2 class="panel__title" data-i18n="quickStartTitle">Schnellstart</h2>
+                <div class="panel__sub" data-i18n="quickStartSub">Für Spender, Helfer und Admin</div>
+              </div>
+            </div>
+            <div class="stack">
+              <button class="button ghost" data-go="donate" data-i18n="quickDonate">Öffentliche Spende erfassen</button>
+              <button class="button ghost" data-go="helper" data-i18n="quickHelper">Als Helfer einloggen</button>
+              <button class="button ghost" data-go="warehouse" data-i18n="quickWarehouse">Lagerbereich ansehen</button>
+              <button class="button ghost" data-go="feedback" data-i18n="quickFeedback">Feedback / Vorschlag senden</button>
+            </div>
+            <div class="footer-note" data-i18n="homeNote">Diese Version ist eine klickbare mobile Struktur. Daten werden lokal im Browser gespeichert, damit wir den Ablauf zuerst schnell testen können.</div>
+          </section>
+        </div>
+      </section>
+
+      <section id="screen-donate" class="screen hidden">
+        <section class="panel">
+          <div class="panel__header">
+            <div>
+              <h2 class="panel__title" data-i18n="donateTitle">Spende erfassen</h2>
+              <div class="panel__sub" data-i18n="donateSub">Öffentlich ohne Login, optional später mit Konto</div>
+            </div>
+            <span class="status-pill" id="caseNumberLabel">CASE-00124</span>
+          </div>
+
+          <div class="tabs">
+            <button class="tab active" data-donate-tab="donor" data-i18n="tabDonor">Spender</button>
+            <button class="tab" data-donate-tab="goods" data-i18n="tabGoods">Sachspende</button>
+            <button class="tab" data-donate-tab="money" data-i18n="tabMoney">Geldspende</button>
+            <button class="tab" data-donate-tab="finish" data-i18n="tabFinish">Abschluss</button>
+          </div>
+
+          <div id="donate-panel-donor" class="donate-panel stack">
+            <div class="section-label" data-i18n="sectionDonorData">Spenderdaten</div>
+            <div class="toggle-row">
+              <label class="toggle-chip"><input type="checkbox" id="anonymous" /> <span data-i18n="anonymous">Anonym spenden</span></label>
+              <label class="toggle-chip"><input type="checkbox" id="newsletter" /> <span data-i18n="newsletter">Newsletter</span></label>
+              <label class="toggle-chip"><input type="checkbox" id="createAccount" /> <span data-i18n="createAccount">Später Konto anlegen</span></label>
+            </div>
+            <div class="grid two">
+              <div class="field"><label data-i18n="firstName">Vorname</label><input id="firstName" placeholder="Anna" /></div>
+              <div class="field"><label data-i18n="lastName">Nachname</label><input id="lastName" placeholder="Muster" /></div>
+            </div>
+            <div class="field"><label data-i18n="email">E-Mail</label><input id="email" type="email" placeholder="name@mail.com" /></div>
+            <div class="grid two">
+              <div class="field"><label data-i18n="phone">Rufnummer</label><input id="phone" type="tel" placeholder="+43 ..." /></div>
+              <div class="field"><label data-i18n="address">Adresse</label><input id="address" placeholder="Straße, Ort" /></div>
+            </div>
+            <button class="button primary next-donate" data-next="goods" data-i18n="nextGoods">Weiter zu Sachspende</button>
+          </div>
+
+          <div id="donate-panel-goods" class="donate-panel stack hidden">
+            <div class="section-label" data-i18n="sectionGoods">Sachspende</div>
+            <div class="field">
+              <label data-i18n="goodsCategory">Kategorie</label>
+              <select id="goodsCategory"></select>
+              <div class="inline-note" id="goodsNeedHint"></div>
+            </div>
+            <div class="field"><label data-i18n="goodsSearch">Artikel suchen</label><input id="goodsSearch" placeholder="z. B. Handy, Schuhe, Schulheft" /></div>
+            <div class="field"><label data-i18n="goodsManual">Artikel manuell eingeben</label><input id="goodsManual" placeholder="z. B. 3 gebrauchte Android-Handys" /></div>
+            <div class="grid two">
+              <div class="field"><label data-i18n="quantity">Menge / Stück</label><input id="quantity" type="number" min="1" value="1" /></div>
+              <div class="field"><label data-i18n="pickupLocation">Abgabe / Abholung</label><select id="dropoffPoint"></select></div>
+            </div>
+            <div class="field"><label data-i18n="goodsNotes">Beschreibung / Zustand</label><textarea id="goodsNotes" placeholder="Kurz beschreiben, ob funktionsfähig, Größe, Zustand usw."></textarea></div>
+            <div class="field">
+              <label data-i18n="bundleMode">Große Sammelspende</label>
+              <label class="toggle-chip"><input type="checkbox" id="bundleMode" /> <span data-i18n="bundleModeText">Stückliste später durch Helfer ergänzen</span></label>
+            </div>
+            <div class="field">
+              <label data-i18n="uploadLabel">Fotos / Dateien</label>
+              <label class="dropzone">
+                <input id="goodsFiles" type="file" multiple accept="image/*,.pdf,.doc,.docx" />
+                <div data-i18n="uploadZone">Dateien auswählen oder Fotos hinzufügen</div>
+              </label>
+              <div class="preview-list" id="goodsPreview"></div>
+            </div>
+            <div class="card-actions">
+              <button class="small-btn" data-back="donor" data-i18n="back">Zurück</button>
+              <button class="small-btn primary next-donate" data-next="money" data-i18n="nextMoney">Weiter zu Geldspende</button>
+            </div>
+          </div>
+
+          <div id="donate-panel-money" class="donate-panel stack hidden">
+            <div class="section-label" data-i18n="sectionMoney">Geldspende</div>
+            <div class="grid two">
+              <div class="field"><label data-i18n="amount">Betrag</label><input id="amount" type="number" min="0" step="0.01" placeholder="0.00" /></div>
+              <div class="field"><label data-i18n="paymentType">Zahlungsart</label><select id="paymentType"></select></div>
+            </div>
+            <div class="grid two">
+              <div class="field"><label data-i18n="taxNumber">Steuernummer</label><input id="taxNumber" placeholder="optional" /></div>
+              <div class="field"><label data-i18n="receiptRef">Beleg / Referenz</label><input id="receiptRef" placeholder="optional" /></div>
+            </div>
+            <div class="field">
+              <label data-i18n="moneyUpload">Beleg / Foto hochladen</label>
+              <label class="dropzone">
+                <input id="moneyFiles" type="file" multiple accept="image/*,.pdf" />
+                <div data-i18n="moneyUploadZone">Beleg oder Barspenden-Foto hinzufügen</div>
+              </label>
+              <div class="preview-list" id="moneyPreview"></div>
+            </div>
+            <div class="inline-note" data-i18n="moneyNote">In dieser Testversion wird noch keine echte Zahlungsabwicklung durchgeführt. Wir testen nur Struktur, Felder und Ablauf.</div>
+            <div class="card-actions">
+              <button class="small-btn" data-back="goods" data-i18n="back">Zurück</button>
+              <button class="small-btn primary next-donate" data-next="finish" data-i18n="nextFinish">Weiter zum Abschluss</button>
+            </div>
+          </div>
+
+          <div id="donate-panel-finish" class="donate-panel stack hidden">
+            <div class="section-label" data-i18n="sectionFinish">Abschluss</div>
+            <div class="field"><label data-i18n="finalNotes">Zusätzliche Anmerkung</label><textarea id="finalNotes" placeholder="Optional"></textarea></div>
+            <div class="signature">
+              <div class="field" style="margin-bottom:10px"><label data-i18n="signatureLabel">Unterschrift</label><div class="inline-note" data-i18n="signatureNote">Mit Finger, Maus oder Stift unterschreiben.</div></div>
+              <canvas id="signatureCanvas"></canvas>
+              <div class="card-actions">
+                <button class="small-btn" id="clearSignature" data-i18n="clearSignature">Unterschrift löschen</button>
+              </div>
+            </div>
+            <div class="card-actions">
+              <button class="small-btn" data-back="money" data-i18n="back">Zurück</button>
+              <button class="small-btn primary" id="saveDonation" data-i18n="saveDonation">Fall lokal speichern</button>
+            </div>
+            <div class="footer-note" id="saveMessage"></div>
+          </div>
+        </section>
+      </section>
+
+      <section id="screen-need" class="screen hidden">
+        <section class="panel">
+          <div class="panel__header">
+            <div>
+              <h2 class="panel__title" data-i18n="needTitle">Öffentlicher Bedarf</h2>
+              <div class="panel__sub" data-i18n="needSub">Nur relevante Bedarfe, ohne interne Lagerdetails</div>
+            </div>
+          </div>
+          <div class="need-list" id="needScreenList"></div>
+          <div class="footer-note" data-i18n="needFooter">Falls etwas derzeit nicht gebraucht wird, sollte es öffentlich gar nicht oder nur mit Hinweis spendbar sein. Genau das ist hier vorbereitet.</div>
+        </section>
+      </section>
+
+      <section id="screen-helper" class="screen hidden">
+        <section class="panel" id="helperLoginPanel">
+          <div class="panel__header">
+            <div>
+              <h2 class="panel__title" data-i18n="helperLoginTitle">Helfer / Admin Login</h2>
+              <div class="panel__sub" data-i18n="helperLoginSub">Demo-Zugang für die Testversion</div>
+            </div>
+          </div>
+          <div class="login-box">
+            <div class="login-hint" data-i18n="demoLogin">Demo: helper@onelove.test / 1234 · admin@onelove.test / 1234</div>
+            <div class="field"><label data-i18n="email">E-Mail</label><input id="loginEmail" type="email" placeholder="helper@onelove.test" /></div>
+            <div class="field"><label data-i18n="password">Passwort</label><input id="loginPassword" type="password" placeholder="1234" /></div>
+            <button class="button primary" id="loginButton" data-i18n="login">Einloggen</button>
+            <div class="footer-note" id="loginMessage"></div>
+          </div>
+        </section>
+
+        <section class="panel hidden" id="helperAppPanel">
+          <div class="panel__header">
+            <div>
+              <h2 class="panel__title" data-i18n="helperAreaTitle">Helferbereich</h2>
+              <div class="panel__sub" id="helperRoleLabel">helper@onelove.test</div>
+            </div>
+            <button class="small-btn" id="logoutButton" data-i18n="logout">Logout</button>
+          </div>
+
+          <div class="tabs">
+            <button class="tab active helper-tab" data-helper-tab="cases" data-i18n="cases">Fälle</button>
+            <button class="tab helper-tab" data-helper-tab="capture" data-i18n="capture">Erfassung</button>
+            <button class="tab helper-tab" data-helper-tab="suggest" data-i18n="suggest">Vorschläge</button>
+            <button class="tab helper-tab" data-helper-tab="events" data-i18n="events">Events</button>
+          </div>
+
+          <div id="helper-panel-cases" class="helper-panel stack">
+            <div class="case-list" id="caseList"></div>
+          </div>
+
+          <div id="helper-panel-capture" class="helper-panel stack hidden">
+            <div class="field"><label data-i18n="captureNote">Kurze Helfer-Notiz</label><textarea id="helperCaptureNote" placeholder="z. B. Abholung bestätigt, Spender war vor Ort, Zustand geprüft"></textarea></div>
+            <button class="button secondary" id="helperCreateCase" data-i18n="helperCreateCase">Testfall anlegen</button>
+          </div>
+
+          <div id="helper-panel-suggest" class="helper-panel stack hidden">
+            <div class="field"><label data-i18n="suggestCategory">Neue Kategorie / Verbesserung vorschlagen</label><input id="suggestTitle" placeholder="z. B. Fahrradzubehör oder besserer Sammelspenden-Flow" /></div>
+            <div class="field"><label data-i18n="suggestReason">Begründung</label><textarea id="suggestReason" placeholder="Warum ist das nützlich?"></textarea></div>
+            <button class="button primary" id="sendSuggestion" data-i18n="sendSuggestion">Vorschlag speichern</button>
+            <div class="feedback-list" id="suggestionList"></div>
+          </div>
+
+          <div id="helper-panel-events" class="helper-panel stack hidden">
+            <div class="field"><label data-i18n="eventTitle">Event / Konzert</label><input id="eventTitleInput" placeholder="One Love Benefit Night" /></div>
+            <div class="grid two">
+              <div class="field"><label data-i18n="eventDate">Datum</label><input id="eventDateInput" type="date" /></div>
+              <div class="field"><label data-i18n="eventPlace">Ort</label><input id="eventPlaceInput" placeholder="Wien" /></div>
+            </div>
+            <div class="field"><label data-i18n="tipConcept">Trinkgeld-Idee</label><textarea id="tipIdeaInput" placeholder="z. B. pro Getränk 50 Cent an One Love"></textarea></div>
+            <button class="button primary" id="saveEvent" data-i18n="saveEvent">Event speichern</button>
+            <div class="feedback-list" id="eventList"></div>
+          </div>
+        </section>
+      </section>
+
+      <section id="screen-warehouse" class="screen hidden">
+        <section class="panel">
+          <div class="panel__header">
+            <div>
+              <h2 class="panel__title" data-i18n="warehouseTitle">Lager & Standorte</h2>
+              <div class="panel__sub" data-i18n="warehouseSub">Testansicht für Afrika, Wien und Innsbruck</div>
+            </div>
+          </div>
+          <div class="warehouse-list" id="warehouseList"></div>
+        </section>
+      </section>
+
+      <section id="screen-feedback" class="screen hidden">
+        <section class="panel">
+          <div class="panel__header">
+            <div>
+              <h2 class="panel__title" data-i18n="feedbackTitle">Feedback & App-Ideen</h2>
+              <div class="panel__sub" data-i18n="feedbackSub">Direkter Platz für Verbesserungen und Hinweise</div>
+            </div>
+          </div>
+          <div class="field"><label data-i18n="feedbackType">Art</label><select id="feedbackType"></select></div>
+          <div class="field"><label data-i18n="feedbackMessage">Nachricht</label><textarea id="feedbackMessageInput" placeholder="Was wäre besser, schneller oder klarer?"></textarea></div>
+          <button class="button primary" id="saveFeedback" data-i18n="saveFeedback">Feedback speichern</button>
+          <div class="feedback-list" id="feedbackList"></div>
+        </section>
+      </section>
+    </main>
+
+    <nav class="bottom-nav">
+      <div class="bottom-nav__inner">
+        <button class="nav-btn active" data-go="home"><span class="icon">⌂</span><span data-i18n="navHome">Start</span></button>
+        <button class="nav-btn" data-go="donate"><span class="icon">＋</span><span data-i18n="navDonate">Spende</span></button>
+        <button class="nav-btn" data-go="helper"><span class="icon">✦</span><span data-i18n="navHelper">Helfer</span></button>
+        <button class="nav-btn" data-go="warehouse"><span class="icon">▣</span><span data-i18n="navWarehouse">Lager</span></button>
+      </div>
+    </nav>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
