@@ -1,0 +1,25 @@
+{
+  "appName": "One Love",
+  "welcome": "Wärme und Hilfe weitergeben ❤️",
+
+  "categories": [
+    "Kleidung",
+    "Schuhe",
+    "Schulmaterial",
+    "Handys",
+    "Hygieneartikel"
+  ],
+
+  "needs": [
+    {
+      "name": "Schulmaterial",
+      "priority": "hoch",
+      "text": "Großer Bedarf für Kinderprogramme"
+    },
+    {
+      "name": "Kleidung",
+      "priority": "mittel",
+      "text": "Bitte vorsortiert spenden"
+    }
+  ]
+}
